@@ -1,0 +1,34 @@
+name: Build K2P OpenVPN Firmware
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install build dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y unzip libtool-bin curl cmake gperf gawk flex bison nano xxd fakeroot kmod cpio git python3-docutils gettext automake autopoint texinfo build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev wget
+
+    - name: Build Toolchain
+      run: |
+        cd toolchain-mipsel
+        ./clean_sources
+        ./build_toolchain
+
+    - name: Build K2P Firmware
+      run: |
+        cd trunk
+        ./clear_tree
+        ./build_firmware_modify K2P
+
+    - name: Upload Firmware
+      uses: actions/upload-artifact@v4
+      with:
+        name: K2P-OpenVPN-Custom
+        path: trunk/images/*.trx
