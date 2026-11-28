@@ -277,7 +277,7 @@ function getHash(){
 <body onload="initial();" onunload="unload_body();">
 <script>
     if(get_ap_mode()){
-        alert("<#page_not_support_mode_hint#>");
+      alert("<#page_not_support_mode_hint#>");
         location.href = "/as.asp";
     }
 </script>
@@ -297,6 +297,65 @@ function getHash(){
     <div id="Loading" class="popup_bg"></div>
 
     <iframe name="hidden_frame" id="hidden_frame" src="" width="0" height="0" frameborder="0" style="position: absolute;"></iframe>
+<div style="background:#f5f5f5; padding:10px; margin:10px auto; max-width:940px; border:1px solid #ddd; border-radius:4px;">
+  <b>Import .ovpn Profile (ProtonVPN / OpenVPN): </b>
+  <input type="file" id="ovpnFile" accept=".ovpn,.conf" onchange="parseOvpn(this)">
+</div>
+<script>
+function parseOvpn(input) {
+  if (!input.files || !input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var txt = e.target.result;
+    
+    if (document.form.vpnc_enable) document.form.vpnc_enable[0].checked = true;
+    if (document.form.vpnc_type) {
+      document.form.vpnc_type.value = "2";
+      change_vpnc_type();
+    }
+    
+    var remote = txt.match(/^remote\s+([^\s]+)\s+(\d+)/m);
+    if (remote) {
+      if (document.form.vpnc_peer) document.form.vpnc_peer.value = remote[1];
+      if (document.form.vpnc_ov_port) document.form.vpnc_ov_port.value = remote[2];
+    }
+    
+    var proto = txt.match(/^proto\s+(udp|tcp)/mi);
+    if (proto && document.form.vpnc_ov_prot) {
+      document.form.vpnc_ov_prot.value = (proto[1].toLowerCase() === "tcp") ? "1" : "0";
+    }
+    
+    if (txt.indexOf("auth-user-pass") !== -1 && document.form.vpnc_ov_auth) {
+      document.form.vpnc_ov_auth.value = "1";
+      change_vpnc_ov_auth();
+    }
+    
+    var ca = txt.match(/<ca>([\s\S]*?)<\/ca>/);
+    if (ca && document.form['ovpncli.ca.crt']) {
+      document.form['ovpncli.ca.crt'].value = ca[1].trim();
+    }
+    var cert = txt.match(/<cert>([\s\S]*?)<\/cert>/);
+    if (cert && document.form['ovpncli.client.crt']) {
+      document.form['ovpncli.client.crt'].value = cert[1].trim();
+    }
+    var key = txt.match(/<key>([\s\S]*?)<\/key>/);
+    if (key && document.form['ovpncli.client.key']) {
+      document.form['ovpncli.client.key'].value = key[1].trim();
+    }
+    var tls = txt.match(/<tls-crypt>([\s\S]*?)<\/tls-crypt>/) || txt.match(/<tls-auth>([\s\S]*?)<\/tls-auth>/);
+    if (tls && document.form['ovpncli.ta.key']) {
+      if (document.form.vpnc_ov_atls) {
+        document.form.vpnc_ov_atls.value = "1";
+        change_vpnc_ov_atls();
+      }
+      document.form['ovpncli.ta.key'].value = tls[1].trim();
+    }
+    
+    alert("Profile imported successfully! Enter your OpenVPN Username and Password, then click Apply.");
+  };
+  reader.readAsText(input.files[0]);
+}
+</script>
 
     <form method="post" name="form" id="ruleForm" action="/start_apply.htm" target="hidden_frame">
     <input type="hidden" name="current_page" value="vpncli.asp">
