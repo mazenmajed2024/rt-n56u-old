@@ -5,22 +5,17 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    container:
-      image: ubuntu:18.04
+    runs-on: ubuntu-22.04
     steps:
-    - name: Install Git and basic tools
-      run: |
-        apt-get update
-        apt-get install -y git curl wget sudo ca-certificates
-
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Install build dependencies
+    - name: Install build dependencies and GCC-9
       run: |
-        apt-get update
-        DEBIAN_FRONTEND=noninteractive apt-get install -y unzip libtool-bin curl cmake gperf gawk flex bison nano xxd fakeroot kmod cpio git python3-docutils gettext automake autopoint texinfo build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev wget
+        sudo apt-get update
+        sudo apt-get install -y unzip libtool-bin curl cmake gperf gawk flex bison nano xxd fakeroot kmod cpio git python3-docutils gettext automake autopoint texinfo build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev wget gcc-9 g++-9
+        sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-9 100
+        sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-9 100
 
     - name: Build Toolchain
       run: |
