@@ -13,7 +13,7 @@ jobs:
     - name: Install build dependencies and GCC-9
       run: |
         sudo apt-get update
-        sudo apt-get install -y unzip libtool-bin curl cmake gperf gawk flex bison nano xxd fakeroot kmod cpio git python3-docutils gettext automake autopoint texinfo build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev wget gcc-9 g++-9 liblz4-dev
+        sudo apt-get install -y unzip libtool-bin curl cmake gperf gawk flex bison nano xxd fakeroot kmod cpio git python3-docutils gettext automake autopoint texinfo build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev wget gcc-9 g++-9
         sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-9 100
         sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-9 100
 
@@ -39,8 +39,8 @@ jobs:
       run: |
         cd trunk
         sed -i "s|CONFIG_TOOLCHAIN_DIR=.*|CONFIG_TOOLCHAIN_DIR=/toolchain-3.4.x|g" .config || true
-        sed -i "s|--enable-lz4|--disable-lz4|g" user/openvpn/Makefile || true
-        sed -i "s|--enable-comp-stub|--disable-lz4 --enable-comp-stub|g" user/openvpn/Makefile || true
+        find libs -name "lz4.h" -exec cp {} stage/include/ \; 2>/dev/null || true
+        sed -i "s|\./configure |\./configure --disable-lz4 |g" user/openvpn/Makefile || true
         ./clear_tree
         ./build_firmware_modify K2P
 
